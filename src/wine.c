@@ -1392,10 +1392,14 @@ static void fill_find_data(const char *dir_path, const char *filename, WIN32_FIN
    char full_path[2 * MAX_PATH];
    struct stat st;
    snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, filename);
-   if (stat(full_path, &st) == 0 && S_ISREG(st.st_mode)) {
-      ULONGLONG size = (ULONGLONG)st.st_size;
-      data->nFileSizeLow = (DWORD)(size & 0xffffffff);
-      data->nFileSizeHigh = (DWORD)(size >> 32);
+   if (stat(full_path, &st) == 0) {
+      if (S_ISDIR(st.st_mode))
+         data->dwFileAttributes = FILE_ATTRIBUTE_DIRECTORY;
+      else if (S_ISREG(st.st_mode)) {
+         ULONGLONG size = (ULONGLONG)st.st_size;
+         data->nFileSizeLow = (DWORD)(size & 0xffffffff);
+         data->nFileSizeHigh = (DWORD)(size >> 32);
+      }
    }
 
    int wlen = MultiByteToWideChar(CP_UTF8, 0, filename, -1, data->cFileName, MAX_PATH);
@@ -1424,7 +1428,8 @@ HANDLE WINAPI FindFirstFileW(LPCWSTR lpFileName, LPWIN32_FIND_DATAW lpFindFileDa
    WCHAR pathW[MAX_PATH];
    wcsncpy(pathW, lpFileName, MAX_PATH);
    WCHAR *lastSlash = wcsrchr(pathW, L'\\');
-   if (!lastSlash) lastSlash = wcsrchr(pathW, L'/');
+   WCHAR *lastFwd = wcsrchr(pathW, L'/');
+   if (!lastSlash || (lastFwd && lastFwd > lastSlash)) lastSlash = lastFwd;
 
    WCHAR *patternW = NULL;
    if (lastSlash) {

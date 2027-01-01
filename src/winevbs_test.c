@@ -257,6 +257,12 @@ int main(void)
       L"file.Close\n"
       L"Print \"GetFile (expect 1234): \" & fso.GetFile(folder & \"\\Song [Live].txt\").Size\n"
       L"Print \"GetFile, other case (expect 66): \" & fso.GetFile(folder & \"\\OTHER.TXT\").Size\n"
+      L"If Not fso.FolderExists(folder & \"\\Sub\") Then fso.CreateFolder folder & \"\\Sub\"\n"
+      L"Set file = fso.CreateTextFile(folder & \"\\Sub\\Nested.txt\", True)\n"
+      L"file.Write String(77, \"z\")\n"
+      L"file.Close\n"
+      L"Print \"GetFile, mixed slashes (expect 77): \" & fso.GetFile(folder & \"\\Sub/Nested.txt\").Size\n"
+      L"Print \"SubFolders (expect 1): \" & fso.GetFolder(folder).SubFolders.Count\n"
       L"total = 0\n"
       L"For Each file In fso.GetFolder(folder).Files\n"
       L"   total = total + file.Size\n"
@@ -268,6 +274,8 @@ int main(void)
       printf("File.Size test failed: 0x%08X\n", hr);
    remove("winevbs_test_files/Song [Live].txt");
    remove("winevbs_test_files/Other.txt");
+   remove("winevbs_test_files/Sub/Nested.txt");
+   remove("winevbs_test_files/Sub");
    remove("winevbs_test_files");
 
    IActiveScript_Close(engine);

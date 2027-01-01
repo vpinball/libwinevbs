@@ -4,6 +4,7 @@
 #include "libwinevbs.h"
 #include <oleauto.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 
 DEFINE_GUID(CLSID_VBScript, 0xb54f3741, 0x5b07, 0x11cf, 0xa4, 0xb0, 0x0, 0xaa, 0x0, 0x4a, 0x55, 0xe8);
@@ -275,8 +276,8 @@ int main(void)
    remove("winevbs_test_files/Song [Live].txt");
    remove("winevbs_test_files/Other.txt");
    remove("winevbs_test_files/Sub/Nested.txt");
-   remove("winevbs_test_files/Sub");
-   remove("winevbs_test_files");
+   rmdir("winevbs_test_files/Sub");
+   rmdir("winevbs_test_files");
 
    IActiveScript_Close(engine);
    IActiveScript_Release(engine);

@@ -1288,7 +1288,11 @@ static int resolve_path_ci(char *path)
    return found;
 }
 #else
-static int resolve_path_ci(char *path) { (void)path; return 0; }
+static int resolve_path_ci(char *path)
+{
+   struct stat st;
+   return stat(path, &st) == 0;
+}
 #endif
 
 HANDLE WINAPI CreateFileW(LPCWSTR lpFileName, DWORD dwDesiredAccess, DWORD dwShareMode, LPSECURITY_ATTRIBUTES lpSecurityAttributes, DWORD dwCreationDisposition, DWORD dwFlagsAndAttributes, HANDLE hTemplateFile)

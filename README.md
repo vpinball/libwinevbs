@@ -250,7 +250,7 @@ brew install llvm lld bison
 
 git clone https://gitlab.winehq.org/wine/wine.git /path/to/wine
 cd /path/to/wine
-git checkout 6a4bd25bb98dd0a840bef4a5ee8e8f4e07f3a987
+git checkout c8cb72863a2413b76c292ed9f2bd79cfcd1ecb32
 export PATH="/opt/homebrew/opt/llvm/bin:/opt/homebrew/opt/bison/bin:$PATH"
 ./configure --without-freetype --enable-win64
 make -j$(nproc)

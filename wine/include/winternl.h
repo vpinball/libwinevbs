@@ -20,7 +20,6 @@
 
 #ifndef __WINE_WINTERNL_H
 #define __WINE_WINTERNL_H
-
 #ifdef __LIBWINEVBS__
 typedef void* EVENT_TYPE;
 typedef void* RTL_RB_TREE;

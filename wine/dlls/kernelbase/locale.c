@@ -2311,11 +2311,9 @@ static const CPTABLEINFO *get_codepage_table( UINT codepage )
 {
     static const CPTABLEINFO utf7_cpinfo = { CP_UTF7, 5, '?', 0xfffd, '?', '?' };
     static const CPTABLEINFO utf8_cpinfo = { CP_UTF8, 4, '?', 0xfffd, '?', '?' };
-
 #ifdef __LIBWINEVBS__
     ansi_cpinfo = utf8_cpinfo;
 #endif
-
     unsigned int i;
     USHORT *ptr;
     SIZE_T size;

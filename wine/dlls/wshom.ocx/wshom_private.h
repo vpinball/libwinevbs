@@ -24,7 +24,6 @@
 #include "winbase.h"
 #include "ole2.h"
 #include "olectl.h"
-
 #ifdef __LIBWINEVBS__
 /* libwinevbs links scrrun and wshom.ocx into the same library; rename the
  * file-scope helpers so they don't collide with their scrrun counterparts. */

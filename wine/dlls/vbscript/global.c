@@ -27,7 +27,6 @@
 #include "wchar.h"
 
 #include "wine/debug.h"
-
 #ifdef __LIBWINEVBS__
 #include "libwinevbs.h"
 #include "scrrun_private.h"

@@ -650,7 +650,6 @@ done:
     if(ctl) ICreateTypeLib2_Release(ctl);
     return hr;
 }
-
 #ifdef __LIBWINEVBS__
 typedef struct {
     ITypeInfo ITypeInfo_iface;

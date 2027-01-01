@@ -300,7 +300,6 @@ HRESULT WINAPI WshNetworkFactory_CreateInstance(IClassFactory *iface, IUnknown *
 
     return IWshNetwork2_QueryInterface(&WshNetwork2, riid, ppv);
 }
-
 #ifdef __LIBWINEVBS__
 #include "network_proxy.c"
 #endif

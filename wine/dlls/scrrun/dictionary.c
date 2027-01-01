@@ -1080,7 +1080,6 @@ HRESULT WINAPI Dictionary_CreateInstance(IClassFactory *factory, IUnknown *outer
 
     return S_OK;
 }
-
 #ifdef __LIBWINEVBS__
 #include "dictionary_proxy.c"
 #endif

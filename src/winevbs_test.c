@@ -4,6 +4,7 @@
 #include "libwinevbs.h"
 #include <oleauto.h>
 #include <stdio.h>
+#include <unistd.h>
 #include <string.h>
 
 DEFINE_GUID(CLSID_VBScript, 0xb54f3741, 0x5b07, 0x11cf, 0xa4, 0xb0, 0x0, 0xaa, 0x0, 0x4a, 0x55, 0xe8);
@@ -242,6 +243,41 @@ int main(void)
       0, NULL, &ei);
    if (FAILED(hr))
       printf("TypeName test failed: 0x%08X\n", hr);
+
+   printf("\n--- Test 6: File.Size ---\n");
+   hr = ASP_ParseScriptText(parser,
+      L"Dim fso, folder, file, total\n"
+      L"Set fso = CreateObject(\"Scripting.FileSystemObject\")\n"
+      L"folder = \"winevbs_test_files\"\n"
+      L"If Not fso.FolderExists(folder) Then fso.CreateFolder folder\n"
+      L"Set file = fso.CreateTextFile(folder & \"\\Song [Live].txt\", True)\n"
+      L"file.Write String(1234, \"x\")\n"
+      L"file.Close\n"
+      L"Set file = fso.CreateTextFile(folder & \"\\Other.txt\", True)\n"
+      L"file.Write String(66, \"y\")\n"
+      L"file.Close\n"
+      L"Print \"GetFile (expect 1234): \" & fso.GetFile(folder & \"\\Song [Live].txt\").Size\n"
+      L"Print \"GetFile, other case (expect 66): \" & fso.GetFile(folder & \"\\OTHER.TXT\").Size\n"
+      L"If Not fso.FolderExists(folder & \"\\Sub\") Then fso.CreateFolder folder & \"\\Sub\"\n"
+      L"Set file = fso.CreateTextFile(folder & \"\\Sub\\Nested.txt\", True)\n"
+      L"file.Write String(77, \"z\")\n"
+      L"file.Close\n"
+      L"Print \"GetFile, mixed slashes (expect 77): \" & fso.GetFile(folder & \"\\Sub/Nested.txt\").Size\n"
+      L"Print \"SubFolders (expect 1): \" & fso.GetFolder(folder).SubFolders.Count\n"
+      L"total = 0\n"
+      L"For Each file In fso.GetFolder(folder).Files\n"
+      L"   total = total + file.Size\n"
+      L"Next\n"
+      L"Print \"Folder.Files total (expect 1300): \" & total\n",
+      NULL, NULL, NULL, 0, 0,
+      0, NULL, &ei);
+   if (FAILED(hr))
+      printf("File.Size test failed: 0x%08X\n", hr);
+   remove("winevbs_test_files/Song [Live].txt");
+   remove("winevbs_test_files/Other.txt");
+   remove("winevbs_test_files/Sub/Nested.txt");
+   rmdir("winevbs_test_files/Sub");
+   rmdir("winevbs_test_files");
 
    IActiveScript_Close(engine);
    IActiveScript_Release(engine);

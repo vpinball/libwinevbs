@@ -1380,13 +1380,23 @@ BOOL WINAPI FileTimeToLocalFileTime(const FILETIME *lpFileTime, LPFILETIME lpLoc
 typedef struct {
    DIR *dir;
    WCHAR search_path[MAX_PATH];
+   char dir_path[MAX_PATH];
    char pattern[MAX_PATH];
 } find_handle;
 
-static void fill_find_data(const char *filename, WIN32_FIND_DATAW *data)
+static void fill_find_data(const char *dir_path, const char *filename, WIN32_FIND_DATAW *data)
 {
    memset(data, 0, sizeof(*data));
    data->dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
+
+   char full_path[2 * MAX_PATH];
+   struct stat st;
+   snprintf(full_path, sizeof(full_path), "%s/%s", dir_path, filename);
+   if (stat(full_path, &st) == 0 && S_ISREG(st.st_mode)) {
+      ULONGLONG size = (ULONGLONG)st.st_size;
+      data->nFileSizeLow = (DWORD)(size & 0xffffffff);
+      data->nFileSizeHigh = (DWORD)(size >> 32);
+   }
 
    int wlen = MultiByteToWideChar(CP_UTF8, 0, filename, -1, data->cFileName, MAX_PATH);
    if (wlen <= 0 || wlen > MAX_PATH)
@@ -1452,14 +1462,29 @@ HANDLE WINAPI FindFirstFileW(LPCWSTR lpFileName, LPWIN32_FIND_DATAW lpFindFileDa
    find_handle *handle = calloc(1, sizeof(find_handle));
    handle->dir = dir;
    wcsncpy(handle->search_path, lpFileName, MAX_PATH);
+   lstrcpynA(handle->dir_path, path, MAX_PATH);
    lstrcpynA(handle->pattern, pattern, MAX_PATH);
+
+   /* A name without wildcards is looked up as it is: '[' is an ordinary
+    * character in a Win32 name but not for fnmatch, and the case does not
+    * have to match. */
+   if (pattern[0] && strcmp(pattern, ".") && strcmp(pattern, "..") && !strpbrk(pattern, "*?")) {
+      char full_path[2 * MAX_PATH];
+      snprintf(full_path, sizeof(full_path), "%s/%s", path, pattern);
+      if (resolve_path_ci(full_path)) {
+         fill_find_data(path, strrchr(full_path, '/') + 1, lpFindFileData);
+         closedir(dir);
+         handle->dir = NULL;
+         return (HANDLE)handle;
+      }
+   }
 
    struct dirent *entry;
    while ((entry = readdir(dir)) != NULL) {
       if (entry->d_name[0] == '.') continue;
       if (fnmatch(handle->pattern, entry->d_name, 0) != 0) continue;
 
-      fill_find_data(entry->d_name, lpFindFileData);
+      fill_find_data(path, entry->d_name, lpFindFileData);
       return (HANDLE)handle;
    }
 
@@ -1479,7 +1504,7 @@ BOOL WINAPI FindNextFileW(HANDLE hFindFile, LPWIN32_FIND_DATAW lpFindFileData)
       if (entry->d_name[0] == '.') continue;
       if (fnmatch(handle->pattern, entry->d_name, 0) != 0) continue;
 
-      fill_find_data(entry->d_name, lpFindFileData);
+      fill_find_data(handle->dir_path, entry->d_name, lpFindFileData);
       return TRUE;
    }
 

@@ -26,7 +26,6 @@
 #include "wine/debug.h"
 
 extern HRESULT WINAPI DoOpenPipeStream(HANDLE pipe, IOMode mode, ITextStream **stream);
-
 #ifdef __LIBWINEVBS__
 #include "libwinevbs.h"
 #endif
@@ -2270,7 +2269,6 @@ HRESULT WINAPI WshShellFactory_CreateInstance(IClassFactory *iface, IUnknown *ou
     init_classinfo(&IID_IWshShell3, (IUnknown *)&WshShell3.IWshShell3_iface, &WshShell3.classinfo);
     return IWshShell3_QueryInterface(&WshShell3.IWshShell3_iface, riid, ppv);
 }
-
 #ifdef __LIBWINEVBS__
 #include "shell_proxy.c"
 #endif

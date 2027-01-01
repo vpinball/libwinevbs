@@ -4576,7 +4576,6 @@ HRESULT WINAPI FileSystem_CreateInstance(IClassFactory *iface, IUnknown *outer, 
     init_classinfo(&CLSID_FileSystemObject, (IUnknown *)&filesystem.IFileSystem3_iface, &filesystem.classinfo);
     return IFileSystem3_QueryInterface(&filesystem.IFileSystem3_iface, riid, ppv);
 }
-
 #ifdef __LIBWINEVBS__
 #include "filesystem_proxy.c"
 #endif

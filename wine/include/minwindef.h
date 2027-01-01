@@ -40,7 +40,6 @@ extern "C" {
 #if (defined(__x86_64__) || defined(__powerpc64__) || defined(__aarch64__)) && !defined(_WIN64)
 #define _WIN64
 #endif
-
 #ifdef __LIBWINEVBS__
 #if defined(__wasm64__) && !defined(_WIN64)
 #define _WIN64
@@ -91,10 +90,9 @@ extern "C" {
 # define __fastcall __stdcall
 # define __thiscall __stdcall
 #endif  /* WINE_UNIX_LIB */
-
-#endif  /* _MSC_VER || __MINGW32__ */
 #endif
 
+#endif  /* _MSC_VER || __MINGW32__ */
 #ifdef __LIBWINEVBS__
 #undef __stdcall
 #define __stdcall

@@ -1949,7 +1949,6 @@ void release_regexp_typelib(void)
     if(typelib)
         ITypeLib_Release(typelib);
 }
-
 #ifdef __LIBWINEVBS__
 #include "regexp_proxy.c"
 #endif

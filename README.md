@@ -421,6 +421,7 @@ Using the Wine VBScript engine source for Visual Pinball has surfaced a large nu
 - vbscript: Use IProvideClassInfo for TypeName() of COM objects. [11.20](https://gitlab.winehq.org/wine/wine/-/merge_requests/12301)
 - vbscript: Skip a BOM at the start of the script text. [11.23](https://gitlab.winehq.org/wine/wine/-/merge_requests/12605)
 - vbscript: Implement IActiveScript::InterruptScriptThread. [11.23](https://gitlab.winehq.org/wine/wine/-/merge_requests/12655)
+- vbscript: Fix operator precedence in the first argument of a call statement. [MR](https://gitlab.winehq.org/wine/wine/-/merge_requests/12913)
 - scrrun/dictionary: Match native semantics for Empty and Boolean keys. [11.11](https://gitlab.winehq.org/wine/wine/-/merge_requests/10960)
 
 ### Enhancements
